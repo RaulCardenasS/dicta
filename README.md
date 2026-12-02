@@ -44,6 +44,15 @@ Funciona en computadora, tablet y teléfono. No hay que descargar nada.
 - El historial de dictados también se guarda solo en tu dispositivo.
 - El reconocimiento de voz lo hace tu navegador, que puede enviar el audio a su proveedor (Google, Microsoft o Apple) para transcribirlo.
 
+## Creado por Datly Educación
+
+Dicta nació en [datlyeducacion.com](https://datlyeducacion.com), una escuela para aprender Excel, Power BI e inteligencia artificial aplicados al día a día real, tanto a nivel personal y familiar como corporativo.
+
+Si quieres aprender mucho más:
+
+- Visita nuestro sitio web: [datlyeducacion.com](https://datlyeducacion.com)
+- Síguenos en Instagram: [@datlyeducacion](https://www.instagram.com/datlyeducacion/)
+
 ## Tener tu propia copia (opcional)
 
 Dicta es una web estática: no hay nada que compilar.
