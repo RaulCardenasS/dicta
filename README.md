@@ -52,6 +52,7 @@ Si quieres aprender mucho más:
 
 - Visita nuestro sitio web: [datlyeducacion.com](https://datlyeducacion.com)
 - Síguenos en Instagram: [@datlyeducacion](https://www.instagram.com/datlyeducacion/)
+- Síguenos en LinkedIn: [Datly Educación](https://www.linkedin.com/company/datly-educaci%C3%B3n/)
 
 ## Tener tu propia copia (opcional)
 
