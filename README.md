@@ -60,3 +60,7 @@ Dicta es una web estática: no hay nada que compilar.
 1. Haz un *fork* de este repositorio (botón **Fork** arriba a la derecha).
 2. Impórtalo en [Vercel](https://vercel.com/new), [Netlify](https://app.netlify.com) o actívale GitHub Pages. En Vercel, deja *Framework Preset* en **Other**.
 3. Para probarla en tu computadora: `python -m http.server 5173` dentro de la carpeta y abre `http://localhost:5173`.
+
+## Licencia
+
+Código libre bajo licencia [MIT](LICENSE): puedes usarlo, modificarlo y compartirlo, conservando el aviso de autoría de Datly Educación.
