@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dicta — habla y la IA lo ordena</title>
+  <meta name="description" content="Dicta por voz y la IA limpia muletillas y organiza tus ideas.">
+  <meta name="theme-color" content="#0f5c4a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dicta">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="28" height="28">
+      <span>Dicta</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="dictar" role="tab">Dictar</button>
+      <button class="tab" data-view="historial" role="tab">Historial</button>
+      <button class="tab" data-view="ajustes" role="tab">Ajustes</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- DICTAR -->
+    <section id="view-dictar" class="view active">
+      <div id="banner" class="banner" hidden></div>
+
+      <div class="modes" id="modes" role="radiogroup" aria-label="Cómo organizar el texto"></div>
+
+      <div class="panes">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Lo que dijiste</h2>
+            <span class="muted" id="rawCount">0 palabras</span>
+          </div>
+          <textarea id="raw" placeholder="Pulsa el micrófono y habla con naturalidad. También puedes escribir o pegar texto aquí."></textarea>
+          <div class="pane-actions">
+            <button class="btn ghost" id="clearBtn">Borrar</button>
+          </div>
+        </div>
+
+        <div class="pane out">
+          <div class="pane-head">
+            <h2>Texto organizado</h2>
+            <span class="muted" id="outStatus"></span>
+          </div>
+          <textarea id="out" placeholder="Aquí aparecerá tu idea limpia y ordenada."></textarea>
+          <div class="pane-actions">
+            <button class="btn ghost" id="shareBtn" hidden>Compartir</button>
+            <button class="btn" id="copyBtn">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button class="btn primary" id="organizeBtn">Organizar con IA</button>
+        <button class="mic" id="micBtn" aria-label="Empezar a dictar" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 1 0-8 0v5a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.08A7 7 0 0 0 19 11Z"/></svg>
+        </button>
+        <span class="dock-hint" id="micHint">Toca para dictar</span>
+      </div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section id="view-historial" class="view">
+      <div class="list-head">
+        <h2>Historial</h2>
+        <button class="btn ghost" id="clearHistory">Vaciar</button>
+      </div>
+      <p class="muted" id="historyEmpty">Todavía no hay dictados. Se guardan solo en este dispositivo.</p>
+      <ul id="historyList" class="history"></ul>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="view-ajustes" class="view">
+      <h2>Ajustes</h2>
+
+      <label class="field">
+        <span>Clave de API de Claude</span>
+        <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+        <small>Tu clave es personal: se guarda solo en este dispositivo y se envía únicamente a api.anthropic.com. No la compartas con nadie.</small>
+      </label>
+
+      <details class="help">
+        <summary>¿Cómo consigo mi clave?</summary>
+        <ol>
+          <li>Entra en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> y crea una cuenta.</li>
+          <li>En <b>Billing</b>, añade un poco de saldo (con 5 USD tienes para muchísimos dictados) y pon un límite de gasto mensual.</li>
+          <li>En <b>API keys</b>, pulsa <b>Create key</b>, ponle de nombre «Dicta» y copia la clave (empieza por <code>sk-ant-</code>).</li>
+          <li>Pégala en el campo de arriba. Listo.</li>
+        </ol>
+        <p>Si usas un equipo compartido, borra la clave al terminar:</p>
+        <button class="btn" id="forgetKey" type="button">Borrar mi clave de este dispositivo</button>
+      </details>
+
+      <label class="field">
+        <span>Modelo</span>
+        <select id="model">
+          <option value="claude-opus-5-5">Claude Opus 5.5 — mejor redacción</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — equilibrado</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 — más rápido y económico</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Idioma del dictado</span>
+        <select id="lang">
+          <option value="es-ES">Español (España)</option>
+          <option value="es-MX">Español (México)</option>
+          <option value="es-CO">Español (Colombia)</option>
+          <option value="es-AR">Español (Argentina)</option>
+          <option value="es-US">Español (Estados Unidos)</option>
+          <option value="en-US">English (US)</option>
+          <option value="pt-BR">Português (Brasil)</option>
+        </select>
+      </label>
+
+      <label class="field check">
+        <input type="checkbox" id="autoOrganize">
+        <span>Organizar automáticamente al dejar de dictar</span>
+      </label>
+
+      <label class="field">
+        <span>Diccionario personal</span>
+        <textarea id="dictionary" rows="5" placeholder="Una palabra o nombre por línea: marcas, apellidos, términos técnicos…"></textarea>
+        <small>La IA usará esta ortografía cuando el dictado suene parecido.</small>
+      </label>
+
+      <label class="field">
+        <span>Instrucciones propias (opcional)</span>
+        <textarea id="customStyle" rows="3" placeholder="Ej.: Trátame de tú. Usa un tono cercano y frases cortas."></textarea>
+      </label>
+
+      <p class="muted" id="saved" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
