@@ -1,27 +1,32 @@
 :root {
-  --bg: #f6f4ee;
+  /* Paleta LegalNet: noche #12243A, acero #244B66, oro #D5B36B */
+  --bg: #f4f6f8;
   --surface: #ffffff;
-  --ink: #17211d;
-  --muted: #68756f;
-  --line: #e2ded3;
-  --accent: #0f5c4a;
+  --ink: #12243a;
+  --muted: #4a5b6c;
+  --line: #dfe5eb;
+  --accent: #12243a;
   --accent-ink: #ffffff;
-  --accent-soft: #dcefe8;
-  --danger: #c2412d;
+  --accent-soft: #f6eed9;
+  --cta: #d5b36b;
+  --cta-ink: #12243a;
+  --danger: #c0463c;
   --radius: 16px;
-  --shadow: 0 1px 2px rgba(20, 30, 25, .05), 0 8px 24px rgba(20, 30, 25, .06);
+  --shadow: 0 1px 2px rgba(18, 36, 58, .06), 0 8px 24px rgba(18, 36, 58, .08);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101513;
-    --surface: #18201d;
-    --ink: #e9efec;
-    --muted: #93a19b;
-    --line: #27322e;
-    --accent: #4fc3a1;
-    --accent-ink: #06231b;
-    --accent-soft: #1c332c;
-    --danger: #ff8a75;
+    --bg: #0c1a2b;
+    --surface: #12243a;
+    --ink: #eaf0f5;
+    --muted: #9db0c2;
+    --line: #25405a;
+    --accent: #d5b36b;
+    --accent-ink: #12243a;
+    --accent-soft: #1a3350;
+    --cta: #d5b36b;
+    --cta-ink: #12243a;
+    --danger: #ff8a7a;
     --shadow: none;
   }
 }
@@ -32,7 +37,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: flex;
   flex-direction: column;
   -webkit-tap-highlight-color: transparent;
@@ -98,7 +103,7 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 1200px; margin: 0 auto; p
 }
 .btn:hover { border-color: var(--accent); }
 .btn.ghost { border-color: transparent; color: var(--muted); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); padding: 12px 22px; font-size: 1rem; }
+.btn.primary { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); font-weight: 650; padding: 12px 22px; font-size: 1rem; }
 .btn:disabled { opacity: .5; cursor: default; }
 
 /* Dock */
@@ -110,8 +115,8 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 1200px; margin: 0 auto; p
 .dock-hint { color: var(--muted); font-size: .9rem; }
 .mic {
   width: 76px; height: 76px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--accent); color: var(--accent-ink);
-  display: grid; place-items: center; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--cta); color: var(--cta-ink);
+  display: grid; place-items: center; box-shadow: 0 6px 20px color-mix(in srgb, var(--cta) 40%, transparent);
   transition: transform .15s ease, background .15s ease;
 }
 .mic:active { transform: scale(.95); }
