@@ -82,6 +82,16 @@
       <h2>Ajustes</h2>
 
       <label class="field">
+        <span>Proveedor de IA</span>
+        <select id="provider">
+          <option value="anthropic">Claude (Anthropic)</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+        <small>Tu dictado se envía solo al proveedor que elijas aquí.</small>
+      </label>
+
+      <div id="cfg-anthropic">
+      <label class="field">
         <span>Clave de API de Claude</span>
         <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
         <small>Tu clave es personal: se guarda solo en este dispositivo y se envía únicamente a api.anthropic.com. No la compartas con nadie.</small>
@@ -107,6 +117,34 @@
           <option value="claude-haiku-5-5">Claude Haiku 5.5 — más rápido y económico</option>
         </select>
       </label>
+      </div>
+
+      <div id="cfg-deepseek" hidden>
+        <label class="field">
+          <span>Clave de API de DeepSeek</span>
+          <input type="password" id="dsKey" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          <small>Tu clave es personal: se guarda solo en este dispositivo y se envía únicamente a api.deepseek.com. No la compartas con nadie.</small>
+        </label>
+
+        <details class="help">
+          <summary>¿Cómo consigo mi clave de DeepSeek?</summary>
+          <ol>
+            <li>Entra en <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a> e inicia sesión.</li>
+            <li>Comprueba que tu cuenta tenga saldo y, en <b>API keys</b>, crea una clave. Cópiala en ese momento.</li>
+            <li>Pégala en el campo de arriba. Listo.</li>
+          </ol>
+          <p>Si usas un equipo compartido, borra las claves al terminar:</p>
+          <button class="btn" id="forgetKeyDs" type="button">Borrar mis claves de este dispositivo</button>
+        </details>
+
+        <label class="field">
+          <span>Modelo</span>
+          <select id="dsModel">
+            <option value="deepseek-flash">DeepSeek Flash — rápido y económico</option>
+            <option value="deepseek-v4-pro">DeepSeek V4 Pro — más capaz</option>
+          </select>
+        </label>
+      </div>
 
       <label class="field">
         <span>Idioma del dictado</span>
