@@ -1,4 +1,4 @@
-# Dicta
+# Dictado v2.0
 
 Habla y la IA lo ordena. Dicta es una app de dictado por voz: tú hablas con naturalidad y Claude quita las muletillas, aplica tus correcciones y te devuelve el texto limpio y organizado, listo para pegar donde lo necesites.
 
@@ -21,7 +21,7 @@ Funciona en computadora, tablet y teléfono. No hay que descargar nada.
 
 ## Instalarla como app
 
-- **Computadora (Chrome o Edge):** abre el enlace y pulsa el icono de instalar que aparece en la barra de direcciones (o menú ⋮ → «Instalar Dicta»).
+- **Computadora (Chrome o Edge):** abre el enlace y pulsa el icono de instalar que aparece en la barra de direcciones (o menú ⋮ → «Instalar Dictado v2.0»).
 - **Android:** abre el enlace en Chrome → menú ⋮ → «Instalar app» o «Añadir a pantalla de inicio».
 - **iPad / iPhone:** abre el enlace en Safari → botón Compartir → «Añadir a pantalla de inicio». Si el micrófono no responde en la app instalada, úsala directamente desde Safari.
 

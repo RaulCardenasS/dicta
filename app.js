@@ -501,7 +501,7 @@ function updateBanner() {
     b.append(a, '.');
     b.hidden = false;
   } else if (!SR) {
-    b.textContent = 'Este navegador no ofrece dictado integrado. Toca el cuadro de texto y usa el micrófono del teclado, o abre Dicta en Chrome, Edge o Safari.';
+    b.textContent = 'Este navegador no ofrece dictado integrado. Toca el cuadro de texto y usa el micrófono del teclado, o abre Dictado v2.0 en Chrome, Edge o Safari.';
     b.hidden = false;
   } else {
     b.hidden = true;
