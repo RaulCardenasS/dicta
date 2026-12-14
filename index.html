@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dicta — habla y la IA lo ordena</title>
+  <title>Dictado v2.0 — habla y la IA lo ordena</title>
   <meta name="description" content="Dicta por voz y la IA limpia muletillas y organiza tus ideas.">
   <meta name="theme-color" content="#12243a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Dicta">
+  <meta name="apple-mobile-web-app-title" content="Dictado v2.0">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
       <img src="icons/icon.svg" alt="" width="28" height="28">
-      <span>Dicta</span>
+      <span>Dictado v2.0</span>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-view="dictar" role="tab">Dictar</button>
@@ -82,6 +82,16 @@
       <h2>Ajustes</h2>
 
       <label class="field">
+        <span>Proveedor de IA</span>
+        <select id="provider">
+          <option value="anthropic">Claude (Anthropic)</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+        <small>Tu dictado se envía solo al proveedor que elijas aquí.</small>
+      </label>
+
+      <div id="cfg-anthropic">
+      <label class="field">
         <span>Clave de API de Claude</span>
         <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
         <small>Tu clave es personal: se guarda solo en este dispositivo y se envía únicamente a api.anthropic.com. No la compartas con nadie.</small>
@@ -92,7 +102,7 @@
         <ol>
           <li>Entra en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> y crea una cuenta.</li>
           <li>En <b>Billing</b>, añade un poco de saldo (con 5 USD tienes para muchísimos dictados) y pon un límite de gasto mensual.</li>
-          <li>En <b>API keys</b>, pulsa <b>Create key</b>, ponle de nombre «Dicta» y copia la clave (empieza por <code>sk-ant-</code>).</li>
+          <li>En <b>API keys</b>, pulsa <b>Create key</b>, ponle de nombre «Dictado» y copia la clave (empieza por <code>sk-ant-</code>).</li>
           <li>Pégala en el campo de arriba. Listo.</li>
         </ol>
         <p>Si usas un equipo compartido, borra la clave al terminar:</p>
@@ -107,6 +117,34 @@
           <option value="claude-haiku-5-5">Claude Haiku 5.5 — más rápido y económico</option>
         </select>
       </label>
+      </div>
+
+      <div id="cfg-deepseek" hidden>
+        <label class="field">
+          <span>Clave de API de DeepSeek</span>
+          <input type="password" id="dsKey" autocomplete="off" spellcheck="false" placeholder="sk-…">
+          <small>Tu clave es personal: se guarda solo en este dispositivo y se envía únicamente a api.deepseek.com. No la compartas con nadie.</small>
+        </label>
+
+        <details class="help">
+          <summary>¿Cómo consigo mi clave de DeepSeek?</summary>
+          <ol>
+            <li>Entra en <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a> e inicia sesión.</li>
+            <li>Comprueba que tu cuenta tenga saldo y, en <b>API keys</b>, crea una clave. Cópiala en ese momento.</li>
+            <li>Pégala en el campo de arriba. Listo.</li>
+          </ol>
+          <p>Si usas un equipo compartido, borra las claves al terminar:</p>
+          <button class="btn" id="forgetKeyDs" type="button">Borrar mis claves de este dispositivo</button>
+        </details>
+
+        <label class="field">
+          <span>Modelo</span>
+          <select id="dsModel">
+            <option value="deepseek-flash">DeepSeek Flash — rápido y económico</option>
+            <option value="deepseek-v4-pro">DeepSeek V4 Pro — más capaz</option>
+          </select>
+        </label>
+      </div>
 
       <label class="field">
         <span>Idioma del dictado</span>

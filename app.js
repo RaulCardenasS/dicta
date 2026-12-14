@@ -43,7 +43,10 @@ const MODES = [
 
 /* ---------- State ---------- */
 const settings = {
+  provider: store.get('provider', 'anthropic'),
   apiKey: store.get('apiKey', ''),
+  dsKey: store.get('dsKey', ''),
+  dsModel: store.get('dsModel', 'deepseek-flash'),
   model: store.get('model', 'claude-opus-5-5'),
   lang: store.get('lang', (navigator.language || '').startsWith('es') ? pickLang(navigator.language) : 'es-ES'),
   autoOrganize: store.get('autoOrganize', true),
@@ -233,14 +236,18 @@ Tu respuesta se pega directamente en otra aplicación, así que devuelve únicam
   return p;
 }
 
+const activeKey = () => (settings.provider === 'deepseek' ? settings.dsKey : settings.apiKey);
+
 function friendlyError(status, body) {
+  const ds = settings.provider === 'deepseek';
+  const noBalance = 'Tu cuenta de ' + (ds ? 'DeepSeek' : 'Anthropic') + ' no tiene saldo. Añade crédito en ' + (ds ? 'platform.deepseek.com' : 'console.anthropic.com') + '.';
   const detail = body?.error?.message ? ' (' + body.error.message + ')' : '';
   if (status === 401) return 'La clave de API no es válida. Revísala en Ajustes.';
   if (status === 403) return 'La clave no tiene permiso para usar este modelo.' + detail;
   if (status === 404) return 'El modelo elegido no está disponible para tu cuenta.' + detail;
   if (status === 429) return 'Límite de uso alcanzado. Espera un momento y vuelve a intentarlo.';
   if (status === 529 || status >= 500) return 'Claude está saturado en este momento. Inténtalo de nuevo en unos segundos.';
-  if (status === 400 && /credit|billing/i.test(detail)) return 'Tu cuenta de Anthropic no tiene saldo. Añade crédito en console.anthropic.com.';
+  if (status === 402 || (status === 400 && /credit|billing|balance/i.test(detail))) return noBalance;
   return 'No se pudo organizar el texto' + detail;
 }
 
@@ -251,10 +258,10 @@ async function organize_() {
   if (busy) { abortCtl?.abort(); return; }
   const raw = rawEl.value.trim();
   if (!raw) { toast('Primero dicta o escribe algo.'); return; }
-  if (!settings.apiKey) {
-    toast('Falta la clave de API de Claude.');
+  if (!activeKey()) {
+    toast('Falta la clave de API de ' + (settings.provider === 'deepseek' ? 'DeepSeek' : 'Claude') + '.');
     showView('ajustes');
-    $('apiKey').focus();
+    $(settings.provider === 'deepseek' ? 'dsKey' : 'apiKey').focus();
     return;
   }
 
@@ -266,29 +273,46 @@ async function organize_() {
   outEl.value = '';
   const mode = settings.mode;
 
-  // Server-side refusal fallback is not offered on Haiku.
-  const useFallback = !settings.model.includes('haiku');
-  const headers = {
-    'content-type': 'application/json',
-    'x-api-key': settings.apiKey,
-    'anthropic-version': '2026-10-21',
-    'anthropic-dangerous-direct-browser-access': 'true',
-  };
-  if (useFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
-  const body = {
-    model: settings.model,
-    max_tokens: 16000,
-    stream: true,
-    output_config: { effort: 'low' },
-    system: buildSystemPrompt(),
-    messages: [{ role: 'user', content: `<dictado>\n${raw}\n</dictado>` }],
-  };
-  if (useFallback) body.fallbacks = 'default';
+  const ds = settings.provider === 'deepseek';
+  let url, headers, body;
+  if (ds) {
+    // Endpoint de DeepSeek compatible con el formato de mensajes de Anthropic (mismo streaming).
+    url = 'https://api.deepseek.com/anthropic/v1/messages';
+    headers = { 'content-type': 'application/json', 'x-api-key': settings.dsKey };
+    body = {
+      model: settings.dsModel,
+      max_tokens: 8192,
+      stream: true,
+      thinking: { type: 'disabled' },
+      system: buildSystemPrompt(),
+      messages: [{ role: 'user', content: `<dictado>\n${raw}\n</dictado>` }],
+    };
+  } else {
+    // Server-side refusal fallback is not offered on Haiku.
+    const useFallback = !settings.model.includes('haiku');
+    url = 'https://api.anthropic.com/v1/messages';
+    headers = {
+      'content-type': 'application/json',
+      'x-api-key': settings.apiKey,
+      'anthropic-version': '2026-10-21',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    };
+    if (useFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+    body = {
+      model: settings.model,
+      max_tokens: 16000,
+      stream: true,
+      output_config: { effort: 'low' },
+      system: buildSystemPrompt(),
+      messages: [{ role: 'user', content: `<dictado>\n${raw}\n</dictado>` }],
+    };
+    if (useFallback) body.fallbacks = 'default';
+  }
 
   let text = '';
   let stopReason = null;
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch(url, {
       method: 'POST', headers, body: JSON.stringify(body), signal: abortCtl.signal,
     });
     if (!res.ok) {
@@ -431,39 +455,53 @@ function bindSetting(id, key, isCheck) {
   if (isCheck) el.checked = settings[key]; else el.value = settings[key];
   el.addEventListener(isCheck || el.tagName === 'SELECT' ? 'change' : 'input', () => {
     if (isCheck) settings[key] = el.checked;
-    else settings[key] = key === 'apiKey' ? el.value.trim() : el.value;
+    else settings[key] = (key === 'apiKey' || key === 'dsKey') ? el.value.trim() : el.value;
     store.set(key, settings[key]);
     $('saved').textContent = 'Guardado en este dispositivo.';
     updateBanner();
   });
 }
+bindSetting('provider', 'provider');
 bindSetting('apiKey', 'apiKey');
+bindSetting('dsKey', 'dsKey');
+bindSetting('dsModel', 'dsModel');
+function applyProviderUI() {
+  const ds = settings.provider === 'deepseek';
+  $('cfg-anthropic').hidden = ds;
+  $('cfg-deepseek').hidden = !ds;
+}
+$('provider').addEventListener('change', applyProviderUI);
+applyProviderUI();
 bindSetting('model', 'model');
 bindSetting('lang', 'lang');
 bindSetting('autoOrganize', 'autoOrganize', true);
 bindSetting('dictionary', 'dictionary');
 bindSetting('customStyle', 'customStyle');
 
-$('forgetKey').addEventListener('click', () => {
+function forgetKeys() {
   settings.apiKey = '';
+  settings.dsKey = '';
   $('apiKey').value = '';
-  try { localStorage.removeItem('dicta.apiKey'); } catch {}
-  $('saved').textContent = 'Clave borrada de este dispositivo.';
+  $('dsKey').value = '';
+  try { localStorage.removeItem('dicta.apiKey'); localStorage.removeItem('dicta.dsKey'); } catch {}
+  $('saved').textContent = 'Claves borradas de este dispositivo.';
   updateBanner();
-});
+}
+$('forgetKey').addEventListener('click', forgetKeys);
+$('forgetKeyDs').addEventListener('click', forgetKeys);
 
 function updateBanner() {
   const b = $('banner');
   b.textContent = '';
-  if (!settings.apiKey) {
-    b.append('Para que la IA ordene tus dictados, añade tu clave de API de Claude en ');
+  if (!activeKey()) {
+    b.append('Para que la IA ordene tus dictados, añade tu clave de API de ' + (settings.provider === 'deepseek' ? 'DeepSeek' : 'Claude') + ' en ');
     const a = document.createElement('a');
     a.textContent = 'Ajustes';
-    a.addEventListener('click', () => { showView('ajustes'); $('apiKey').focus(); });
+    a.addEventListener('click', () => { showView('ajustes'); $(settings.provider === 'deepseek' ? 'dsKey' : 'apiKey').focus(); });
     b.append(a, '.');
     b.hidden = false;
   } else if (!SR) {
-    b.textContent = 'Este navegador no ofrece dictado integrado. Toca el cuadro de texto y usa el micrófono del teclado, o abre Dicta en Chrome, Edge o Safari.';
+    b.textContent = 'Este navegador no ofrece dictado integrado. Toca el cuadro de texto y usa el micrófono del teclado, o abre Dictado v2.0 en Chrome, Edge o Safari.';
     b.hidden = false;
   } else {
     b.hidden = true;

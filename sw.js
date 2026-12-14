@@ -1,6 +1,6 @@
 // Caches the app shell so Dicta opens instantly and can be installed.
 // Dictation and the Claude API still need an internet connection.
-const CACHE = 'dicta-v1';
+const CACHE = 'dictado-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
