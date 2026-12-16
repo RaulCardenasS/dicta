@@ -17,7 +17,8 @@ Funciona en computadora, tablet y teléfono. No hay que descargar nada.
 1. Abre https://dicta-voz.vercel.app
 2. Ve a **Ajustes** y abre **«¿Cómo consigo mi clave?»**. Sigue los pasos para crear tu clave en console.anthropic.com y ponle un límite de gasto mensual.
 3. Pega tu clave en **Ajustes**.
-4. Vuelve a **Dictar**, toca el micrófono y habla. Al parar, el texto ordenado aparece a la derecha y queda copiado.
+4. Vuelve a **Dictar**. Bajo el micrófono, la lista **Micrófono** muestra los dispositivos de tu equipo (por defecto, el predeterminado del sistema); elige el que quieras. En Chrome o Edge 135 o superior.
+5. Toca el micrófono y habla. Al parar, el texto ordenado aparece a la derecha y queda copiado.
 
 ## Instalarla como app
 
