@@ -53,6 +53,8 @@ const settings = {
   dictionary: store.get('dictionary', ''),
   customStyle: store.get('customStyle', ''),
   mode: store.get('mode', 'organizado'),
+  micId: store.get('micId', 'default'),
+  micLabel: store.get('micLabel', ''),
 };
 function pickLang(navLang) {
   const known = ['es-ES', 'es-MX', 'es-CO', 'es-AR', 'es-US'];
@@ -101,6 +103,7 @@ let listening = false;
 let baseText = '';      // text committed before the current recognition session
 let sessionFinal = '';  // final text of the current recognition session
 let wakeLock = null;
+let micStream = null;   // flujo del micrófono elegido (solo cuando no es el predeterminado)
 
 function updateRawCount() {
   const n = countWords(rawEl.value);
@@ -146,7 +149,8 @@ function buildRecognizer() {
     sessionFinal = '';
     if (listening) {
       // The browser ends the session after a pause; keep going until the user stops.
-      try { r.start(); } catch { setTimeout(() => { if (listening) { try { r.start(); } catch {} } }, 300); }
+      const again = () => { try { startRec(r); return true; } catch { return false; } };
+      if (!again()) setTimeout(() => { if (listening) again(); }, 300);
     } else {
       rawEl.value = baseText;
       updateRawCount();
@@ -154,6 +158,124 @@ function buildRecognizer() {
   };
   return r;
 }
+
+/* ---------- Selección de micrófono ---------- */
+// Chrome y Edge 135+ permiten pasar una pista de audio concreta al reconocedor (SpeechRecognition.start(track)).
+const chromeMajor = Number((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || 0);
+const canPickMic = !!SR && !isAndroid && chromeMajor >= 135 && !!navigator.mediaDevices?.enumerateDevices;
+const micSel = $('micSel');
+const usingSpecificMic = () => canPickMic && settings.micId && settings.micId !== 'default';
+
+function startRec(r) {
+  const track = micStream?.getAudioTracks()[0];
+  if (usingSpecificMic() && track && track.readyState === 'live') r.start(track); else r.start();
+}
+
+function releaseMic() {
+  try { micStream?.getTracks().forEach((t) => t.stop()); } catch {}
+  micStream = null;
+}
+
+// Abre el micrófono elegido. Devuelve false si no se pudo y no se debe empezar a dictar.
+async function prepareMic() {
+  releaseMic();
+  if (!usingSpecificMic()) return true;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: settings.micId } } });
+    return true;
+  } catch (err) {
+    if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+      toast('Permite el acceso al micrófono para poder dictar.');
+      return false;
+    }
+    // El micrófono elegido ya no está (desconectado) o no responde: volver al predeterminado.
+    settings.micId = 'default';
+    store.set('micId', 'default');
+    store.set('micLabel', '');
+    toast('El micrófono elegido no está disponible. Se usará el predeterminado del sistema.');
+    await refreshMics();
+    return true;
+  }
+}
+
+function cleanLabel(label) {
+  // Chrome antepone "Predeterminado - " / "Default - " al dispositivo predeterminado.
+  return (label || '').replace(/^(predeterminado|default)\s*[-–]\s*/i, '').trim();
+}
+
+let micLabelsKnown = false;
+async function refreshMics() {
+  if (!canPickMic) return;
+  let devices = [];
+  try { devices = await navigator.mediaDevices.enumerateDevices(); } catch {}
+  const inputs = devices.filter((d) => d.kind === 'audioinput');
+  micLabelsKnown = inputs.some((d) => d.label);
+  const def = inputs.find((d) => d.deviceId === 'default');
+  const rest = inputs.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
+  micSel.textContent = '';
+  const o0 = document.createElement('option');
+  o0.value = 'default';
+  const defName = def ? cleanLabel(def.label) : '';
+  o0.textContent = defName ? `Predeterminado del sistema — ${defName}` : 'Predeterminado del sistema';
+  micSel.append(o0);
+  rest.forEach((d, i) => {
+    const o = document.createElement('option');
+    o.value = d.deviceId;
+    o.textContent = d.label || `Micrófono ${i + 1}`;
+    micSel.append(o);
+  });
+  // Lo guardado manda: los identificadores pueden cambiar (p. ej. al borrar datos del sitio), así que si no aparece se busca por nombre.
+  const savedId = store.get('micId', 'default');
+  const savedLabel = store.get('micLabel', '');
+  let match = micLabelsKnown ? [...micSel.options].find((o) => o.value === savedId) : null;
+  if (!match && micLabelsKnown && savedLabel) match = [...micSel.options].find((o) => o.value !== 'default' && o.textContent === savedLabel);
+  if (match) {
+    settings.micId = match.value;
+    if (match.value !== savedId) store.set('micId', match.value);
+  } else {
+    // Sin permiso para ver nombres (o el micrófono ya no existe): se usa el predeterminado en pantalla.
+    settings.micId = 'default';
+    if (micLabelsKnown && savedId !== 'default') { store.set('micId', 'default'); store.set('micLabel', ''); }
+  }
+  micSel.value = settings.micId;
+  const note = $('micNote');
+  note.hidden = micLabelsKnown;
+  note.textContent = micLabelsKnown ? '' : 'Pulsa la lista para que el navegador muestre los nombres de tus micrófonos.';
+}
+
+// Para ver los nombres de los micrófonos el navegador exige permiso; se pide al abrir la lista.
+async function unlockMicNames() {
+  if (micLabelsKnown || listening) return;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach((t) => t.stop());
+  } catch { return; }
+  await refreshMics();
+}
+
+function initMicPicker() {
+  if (!canPickMic) {
+    micSel.disabled = true;
+    const note = $('micNote');
+    note.hidden = false;
+    note.textContent = SR
+      ? 'Este navegador usa siempre el micrófono predeterminado del sistema (cámbialo en Sonido de Windows).'
+      : '';
+    if (!SR) $('micPicker').hidden = true;
+    return;
+  }
+  micSel.addEventListener('focus', unlockMicNames);
+  micSel.addEventListener('change', () => {
+    settings.micId = micSel.value;
+    settings.micLabel = settings.micId === 'default' ? '' : micSel.selectedOptions[0].textContent;
+    store.set('micId', settings.micId);
+    store.set('micLabel', settings.micLabel);
+    if (listening) { stopListening(false); toast('Micrófono cambiado. Pulsa el micrófono para seguir dictando.'); }
+  });
+  navigator.mediaDevices.addEventListener?.('devicechange', refreshMics);
+  refreshMics();
+}
+initMicPicker();
 
 async function startListening() {
   if (!SR) {
@@ -164,7 +286,8 @@ async function startListening() {
   baseText = rawEl.value;
   sessionFinal = '';
   rec = buildRecognizer();
-  try { rec.start(); } catch { return; }
+  if (!(await prepareMic())) return;
+  try { startRec(rec); } catch { releaseMic(); return; }
   listening = true;
   rawEl.readOnly = true;
   micBtn.classList.add('on');
@@ -178,6 +301,7 @@ function stopListening(organize = true) {
   if (!listening) return;
   listening = false;
   try { rec.stop(); } catch {}
+  releaseMic();
   rawEl.readOnly = false;
   micBtn.classList.remove('on');
   micBtn.setAttribute('aria-pressed', 'false');
